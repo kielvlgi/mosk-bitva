@@ -360,12 +360,11 @@ const archiveClient = archiveConfigured
   : null;
 
 function openMemoryModal() {
-  let cnt = Number(localStorage.getItem(CANDLE) || 0);
   openModal('Сохранить память · Семейный архив', `
     <div class="candle-bar">
       <button class="btn-crimson" id="mCandleBtn" type="button">Зажечь свечу памяти</button>
       <div class="candle-ico" aria-hidden="true"><i></i><b></b></div>
-      <div class="candle-cnt" id="mCandleCnt">Свечей зажжено: ${cnt}</div>
+      <div class="candle-cnt" id="mCandleCnt">Свечей зажжено: …</div>
     </div>
     <div class="arch-grid">
       <form class="arch-form" id="mArchForm">
@@ -387,26 +386,27 @@ function openMemoryModal() {
   /* Свечи: общий счётчик в базе + личный счётчик в браузере */
   const candleEl = $('#mCandleCnt');
   let total = cnt;
+    /* Свечи: один общий счётчик из базы */
+  const candleEl = $('#mCandleCnt');
+  let total = archiveClient ? null : Number(localStorage.getItem(CANDLE) || 0);
   const showCandles = () => {
-    candleEl.textContent = archiveClient
-      ? `Свечей зажжено всеми: ${total} (вами: ${cnt})`
-      : 'Свечей зажжено: ' + cnt;
+    candleEl.textContent = 'Свечей зажжено: ' + (total === null ? '…' : total);
   };
   const loadCandles = async () => {
     if (!archiveClient) return;
     const { data, error } = await archiveClient.from('memory_candles').select('total').eq('id', 1).single();
-    if (!error && data) { total = Number(data.total); showCandles(); }
+    if (!error && data) { total = Math.max(total || 0, Number(data.total)); showCandles(); }
   };
   $('#mCandleBtn').onclick = async () => {
-    cnt += 1; localStorage.setItem(CANDLE, String(cnt));
-    if (archiveClient) {
-      const { data, error } = await archiveClient.rpc('light_candle');
-      if (error) { console.error('Candle error:', error); total += 1; } else total = Number(data);
-    } else total = cnt;
-    showCandles();
+    if (!archiveClient) {
+      total += 1; localStorage.setItem(CANDLE, String(total)); showCandles(); return;
+    }
+    const { data, error } = await archiveClient.rpc('light_candle');
+    if (error) { console.error('Candle error:', error); return; }
+    total = Math.max(total || 0, Number(data)); showCandles();
   };
   showCandles(); loadCandles();
-
+  
   const status = (msg) => { const el = $('#mArchStatus'); if (el) el.textContent = msg; };
   const renderList = async (silent) => {
     const box = $('#mArchList'); if (!box) return;
