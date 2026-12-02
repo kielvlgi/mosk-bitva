@@ -384,23 +384,39 @@ function openMemoryModal() {
     </div>
   `);
 
-  $('#mCandleBtn').onclick = () => {
-    cnt += 1;
-    localStorage.setItem(CANDLE, String(cnt));
-    $('#mCandleCnt').textContent = 'Свечей зажжено: ' + cnt;
+  /* Свечи: общий счётчик в базе + личный счётчик в браузере */
+  const candleEl = $('#mCandleCnt');
+  let total = cnt;
+  const showCandles = () => {
+    candleEl.textContent = archiveClient
+      ? `Свечей зажжено всеми: ${total} (вами: ${cnt})`
+      : 'Свечей зажжено: ' + cnt;
   };
+  const loadCandles = async () => {
+    if (!archiveClient) return;
+    const { data, error } = await archiveClient.from('memory_candles').select('total').eq('id', 1).single();
+    if (!error && data) { total = Number(data.total); showCandles(); }
+  };
+  $('#mCandleBtn').onclick = async () => {
+    cnt += 1; localStorage.setItem(CANDLE, String(cnt));
+    if (archiveClient) {
+      const { data, error } = await archiveClient.rpc('light_candle');
+      if (error) { console.error('Candle error:', error); total += 1; } else total = Number(data);
+    } else total = cnt;
+    showCandles();
+  };
+  showCandles(); loadCandles();
 
   const status = (msg) => { const el = $('#mArchStatus'); if (el) el.textContent = msg; };
-  const escapeText = (value) => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const renderList = async () => {
+  const renderList = async (silent) => {
     const box = $('#mArchList'); if (!box) return;
     if (!archiveClient) {
       box.innerHTML = '<div class="arch-empty">Общий архив ещё не подключён. Администратору нужно указать ключи Supabase в файле <b>js/backend-config.js</b> и выполнить инструкцию из <b>SUPABASE_SETUP.md</b>.</div>';
       return;
     }
-    box.innerHTML = '<div class="arch-empty">Загружаем общий архив…</div>';
+    if (!silent) box.innerHTML = '<div class="arch-empty">Загружаем общий архив…</div>';
     const { data, error } = await archiveClient.from('memory_entries').select('id,name,years,place,story,image_url,created_at').order('created_at', { ascending: false }).limit(100);
-    if (error) { box.innerHTML = '<div class="arch-empty">Не удалось загрузить архив. Проверьте настройки базы данных и подключение к интернету.</div>'; console.error('Archive load error:', error); return; }
+    if (error) { if (!silent) box.innerHTML = '<div class="arch-empty">Не удалось загрузить архив. Проверьте настройки базы данных и подключение к интернету.</div>'; console.error('Archive load error:', error); return; }
     if (!data || !data.length) { box.innerHTML = '<div class="arch-empty">Общий семейный архив пока пуст. Добавьте первую историю.</div>'; return; }
     box.innerHTML = '';
     data.forEach(it => {
@@ -415,6 +431,12 @@ function openMemoryModal() {
     });
   };
   renderList();
+
+  /* Автообновление: чужие свечи и записи появляются сами раз в 10 секунд */
+  const poll = setInterval(() => {
+    if (!document.body.contains(candleEl)) { clearInterval(poll); return; }
+    loadCandles(); renderList(true);
+  }, 10000);
 
   $('#mArchForm').onsubmit = async e => {
     e.preventDefault();
