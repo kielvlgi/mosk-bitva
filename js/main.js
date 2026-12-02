@@ -383,28 +383,31 @@ function openMemoryModal() {
     </div>
   `);
 
-    /* Свечи: один общий счётчик из базы */
+  /* Свечи: общий счётчик из базы; последнее значение помним, чтобы не мигало */
   const candleEl = $('#mCandleCnt');
-  let total = archiveClient ? null : Number(localStorage.getItem(CANDLE) || 0);
+  const TOTAL_KEY = archiveClient ? 'geroi-moskvy-candle-total' : CANDLE;
+  let total = Number(localStorage.getItem(TOTAL_KEY) || 0);
   const showCandles = () => {
-    candleEl.textContent = 'Свечей зажжено: ' + (total === null ? '…' : total);
+    candleEl.textContent = 'Свечей зажжено: ' + total;
+    localStorage.setItem(TOTAL_KEY, String(total));
   };
   const loadCandles = async () => {
     if (!archiveClient) return;
-    const { data, error } = await archiveClient.from('memory_candles').select('total').eq('id', 1).single();
-    if (!error && data) { total = Math.max(total || 0, Number(data.total)); showCandles(); }
+    const { data, error } = await archiveClient.from('memory_candles').select('total').eq('id', 1).maybeSingle();
+    if (error) { console.error('Candle load error:', error); return; }
+    if (data) { total = Number(data.total); showCandles(); }
   };
   $('#mCandleBtn').onclick = async () => {
-    if (!archiveClient) {
-      total += 1; localStorage.setItem(CANDLE, String(total)); showCandles(); return;
-    }
+    total += 1; showCandles();               /* число растёт мгновенно */
+    if (!archiveClient) return;
     const { data, error } = await archiveClient.rpc('light_candle');
     if (error) { console.error('Candle error:', error); return; }
-    total = Math.max(total || 0, Number(data)); showCandles();
+    total = Number(data); showCandles();
   };
   showCandles(); loadCandles();
   
   const status = (msg) => { const el = $('#mArchStatus'); if (el) el.textContent = msg; };
+  let lastSig = '';
   const renderList = async (silent) => {
     const box = $('#mArchList'); if (!box) return;
     if (!archiveClient) {
@@ -412,8 +415,11 @@ function openMemoryModal() {
       return;
     }
     if (!silent) box.innerHTML = '<div class="arch-empty">Загружаем общий архив…</div>';
-    const { data, error } = await archiveClient.from('memory_entries').select('id,name,years,place,story,image_url,created_at').order('created_at', { ascending: false }).limit(100);
+    const { data, error } = await archiveClient.from('memory_entries').select('id,name,years,place,story,image_url,created_at').order('created_at', { ascending: false }).limit(30);
     if (error) { if (!silent) box.innerHTML = '<div class="arch-empty">Не удалось загрузить архив. Проверьте настройки базы данных и подключение к интернету.</div>'; console.error('Archive load error:', error); return; }
+    const sig = (data || []).map(d => d.id).join(',');
+    if (silent && sig === lastSig) return;   /* ничего не изменилось: не перерисовываем */
+    lastSig = sig;
     if (!data || !data.length) { box.innerHTML = '<div class="arch-empty">Общий семейный архив пока пуст. Добавьте первую историю.</div>'; return; }
     box.innerHTML = '';
     data.forEach(it => {
