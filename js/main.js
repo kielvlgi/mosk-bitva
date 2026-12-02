@@ -383,9 +383,6 @@ function openMemoryModal() {
     </div>
   `);
 
-  /* Свечи: общий счётчик в базе + личный счётчик в браузере */
-  const candleEl = $('#mCandleCnt');
-  let total = cnt;
     /* Свечи: один общий счётчик из базы */
   const candleEl = $('#mCandleCnt');
   let total = archiveClient ? null : Number(localStorage.getItem(CANDLE) || 0);
