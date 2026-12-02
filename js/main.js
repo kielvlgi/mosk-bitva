@@ -151,8 +151,23 @@ imm.querySelector('button').onclick = () => openHeroesModal(0);
 immSlot.append(imm);
 heroesRow.append(immSlot);
 
-/* Smooth Scroll Reveal Observer for pages, torn photos & album portraits */
-const revealEls = document.querySelectorAll('.rv, .rv-album');
+/* Progressive reveal: headings, copy, photographs, statistics and controls. */
+const detailSelectors = [
+  'section:not(#hero) h2', 'section:not(#hero) h3',
+  'section:not(#hero) p', 'section:not(#hero) figure',
+  'section:not(#hero) button', 'section:not(#hero) .stat-row',
+  'section:not(#hero) .album-slot', 'section:not(#hero) .memory-script',
+  'section:not(#hero) .memory-right', 'footer .footer-in > *',
+  'footer .footer-credits'
+].join(',');
+document.querySelectorAll(detailSelectors).forEach((el, index) => {
+  if (!el.classList.contains('rv') && !el.classList.contains('rv-album')) {
+    el.classList.add('reveal-item');
+    el.style.setProperty('--reveal-delay', Math.min(index % 5, 4) * 65 + 'ms');
+  }
+});
+
+const revealEls = document.querySelectorAll('.rv, .rv-album, .reveal-item');
 if ('IntersectionObserver' in window) {
   const ro = new IntersectionObserver(entries => {
     entries.forEach(en => {
@@ -161,7 +176,7 @@ if ('IntersectionObserver' in window) {
         ro.unobserve(en.target);
       }
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+  }, { threshold: 0.1, rootMargin: '0px 0px -24px 0px' });
   revealEls.forEach(el => ro.observe(el));
 } else {
   revealEls.forEach(el => el.classList.add('on'));
@@ -334,11 +349,15 @@ function openStoriesModal() {
   `);
 }
 
-/* 4. Modal: Candle + Family Archive (localStorage) */
-const KEY = 'geroi-moskvy-archive-v1';
+/* 4. Modal: shared Family Archive (Supabase) */
 const CANDLE = 'geroi-moskvy-candle-v1';
-function loadCases() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
-function saveCases(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
+const archiveConfig = window.MEMORY_ARCHIVE_CONFIG || {};
+const archiveConfigured = !!(window.supabase && archiveConfig.supabaseUrl && archiveConfig.supabaseAnonKey &&
+  /^https:\/\//.test(archiveConfig.supabaseUrl) && !archiveConfig.supabaseUrl.includes('ВСТАВЬТЕ_') &&
+  !archiveConfig.supabaseAnonKey.includes('ВСТАВЬТЕ_'));
+const archiveClient = archiveConfigured
+  ? window.supabase.createClient(archiveConfig.supabaseUrl, archiveConfig.supabaseAnonKey)
+  : null;
 
 function openMemoryModal() {
   let cnt = Number(localStorage.getItem(CANDLE) || 0);
@@ -351,14 +370,17 @@ function openMemoryModal() {
     <div class="arch-grid">
       <form class="arch-form" id="mArchForm">
         <h4>Новое дело в семейном архиве</h4>
-        <div><label for="mfn">Фамилия, имя, отчество</label><input id="mfn" placeholder="Например, Иванов Пётр Сергеевич"></div>
-        <div><label for="mfy">Годы жизни, звание / кем доводится</label><input id="mfy" placeholder="1918–1994, сержант, прадед"></div>
-        <div><label for="mfp">Часть, рубеж или место работы в 1941–1942</label><input id="mfp" placeholder="Дивизия, ополчение, завод, госпиталь"></div>
-        <div><label for="mfs">Семейная история</label><textarea id="mfs" rows="3" placeholder="Воспоминания, награды, письма"></textarea></div>
-        <div><label for="mff">Фотография из семейного альбома</label><input id="mff" type="file" accept="image/*"></div>
-        <button class="btn-crimson" type="submit" style="justify-content:center">Добавить в архив</button>
+        <p class="arch-note">Публикуя запись, вы соглашаетесь, что её увидят все посетители сайта. Не указывайте адреса, телефоны и другие личные данные.</p>
+        <div><label for="mfn">Фамилия, имя, отчество</label><input id="mfn" maxlength="180" required placeholder="Например, Иванов Пётр Сергеевич"></div>
+        <div><label for="mfy">Годы жизни, звание / кем доводится</label><input id="mfy" maxlength="180" placeholder="1918–1994, сержант, прадед"></div>
+        <div><label for="mfp">Часть, рубеж или место работы в 1941–1942</label><input id="mfp" maxlength="240" placeholder="Дивизия, ополчение, завод, госпиталь"></div>
+        <div><label for="mfs">Семейная история</label><textarea id="mfs" rows="3" maxlength="5000" placeholder="Воспоминания, награды, письма"></textarea></div>
+        <div><label for="mff">Фотография из семейного альбома (до 5 МБ)</label><input id="mff" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        <label class="arch-consent"><input id="mConsent" type="checkbox" required> Я подтверждаю, что имею право публиковать эти сведения и фотографию.</label>
+        <button class="btn-crimson" id="mSubmit" type="submit" style="justify-content:center">Добавить в общий архив</button>
+        <p class="arch-status" id="mArchStatus" role="status"></p>
       </form>
-      <div class="arch-list" id="mArchList"></div>
+      <div class="arch-list" id="mArchList"><div class="arch-empty">Загружаем общий архив…</div></div>
     </div>
   `);
 
@@ -368,52 +390,63 @@ function openMemoryModal() {
     $('#mCandleCnt').textContent = 'Свечей зажжено: ' + cnt;
   };
 
-  const renderList = () => {
-    const list = loadCases();
-    const box = $('#mArchList');
-    if (!list.length) {
-      box.innerHTML = `<div class="arch-empty">Семейный архив пока пуст. Заполните карточку слева — запись и фотография сохранятся локально в вашем браузере.</div>`;
+  const status = (msg) => { const el = $('#mArchStatus'); if (el) el.textContent = msg; };
+  const escapeText = (value) => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const renderList = async () => {
+    const box = $('#mArchList'); if (!box) return;
+    if (!archiveClient) {
+      box.innerHTML = '<div class="arch-empty">Общий архив ещё не подключён. Администратору нужно указать ключи Supabase в файле <b>js/backend-config.js</b> и выполнить инструкцию из <b>SUPABASE_SETUP.md</b>.</div>';
       return;
     }
+    box.innerHTML = '<div class="arch-empty">Загружаем общий архив…</div>';
+    const { data, error } = await archiveClient.from('memory_entries').select('id,name,years,place,story,image_url,created_at').order('created_at', { ascending: false }).limit(100);
+    if (error) { box.innerHTML = '<div class="arch-empty">Не удалось загрузить архив. Проверьте настройки базы данных и подключение к интернету.</div>'; console.error('Archive load error:', error); return; }
+    if (!data || !data.length) { box.innerHTML = '<div class="arch-empty">Общий семейный архив пока пуст. Добавьте первую историю.</div>'; return; }
     box.innerHTML = '';
-    list.slice().reverse().forEach(it => {
-      const d = document.createElement('div');
-      d.className = 'arch-card';
-      if (it.img) {
-        const im = document.createElement('img');
-        im.src = it.img; im.alt = 'Семейное фото';
-        d.append(im);
-      }
+    data.forEach(it => {
+      const d = document.createElement('div'); d.className = 'arch-card';
+      if (it.image_url) { const im = document.createElement('img'); im.src = it.image_url; im.alt = 'Семейное фото'; im.loading = 'lazy'; d.append(im); }
       const c = document.createElement('div');
       const h = document.createElement('h4'); h.textContent = it.name;
       const y = document.createElement('p'); y.textContent = it.years || '';
-      const p = document.createElement('p'); p.textContent = it.place || '';
-      const s = document.createElement('p'); s.textContent = it.story || '';
-      c.append(h, y, p, s);
-      d.append(c);
-      box.append(d);
+      const pl = document.createElement('p'); pl.textContent = it.place || '';
+      const st = document.createElement('p'); st.textContent = it.story || '';
+      c.append(h,y,pl,st); d.append(c); box.append(d);
     });
   };
   renderList();
 
-  let uploaded = '';
-  $('#mff').onchange = e => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) { uploaded = ''; return; }
-    const r = new FileReader();
-    r.onload = () => { uploaded = r.result; };
-    r.readAsDataURL(f);
-  };
-  $('#mArchForm').onsubmit = e => {
+  $('#mArchForm').onsubmit = async e => {
     e.preventDefault();
+    if (!archiveClient) { status('Общий архив пока не настроен. Сначала подключите Supabase.'); return; }
     const name = $('#mfn').value.trim();
+    const file = $('#mff').files && $('#mff').files[0];
     if (!name) { $('#mfn').focus(); return; }
-    const list = loadCases();
-    list.push({ name, years: $('#mfy').value.trim(), place: $('#mfp').value.trim(), story: $('#mfs').value.trim(), img: uploaded });
-    saveCases(list);
-    uploaded = '';
-    $('#mArchForm').reset();
-    renderList();
+    if (!$('#mConsent').checked) { status('Подтвердите право на публикацию сведений и фотографии.'); return; }
+    if (file && (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024)) { status('Выберите JPG, PNG или WebP размером не более 5 МБ.'); return; }
+    const submit = $('#mSubmit'); submit.disabled = true; submit.textContent = 'Сохраняем…'; status('');
+    let image_url = null;
+    try {
+      if (file) {
+        const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+        const path = `${crypto.randomUUID()}.${ext}`;
+        const { error: uploadError } = await archiveClient.storage.from('memory-photos').upload(path, file, { contentType: file.type, upsert: false });
+        if (uploadError) throw uploadError;
+        const { data: urlData } = archiveClient.storage.from('memory-photos').getPublicUrl(path);
+        image_url = urlData.publicUrl;
+      }
+      const { error } = await archiveClient.from('memory_entries').insert({
+        name, years: $('#mfy').value.trim(), place: $('#mfp').value.trim(), story: $('#mfs').value.trim(), image_url
+      });
+      if (error) throw error;
+      $('#mArchForm').reset(); status('Запись опубликована в общем архиве. Спасибо, что сохраняете память!');
+      await renderList();
+    } catch (err) {
+      console.error('Archive save error:', err);
+      status('Не удалось сохранить запись. Проверьте настройки Supabase и попробуйте ещё раз.');
+    } finally {
+      const current = $('#mSubmit'); if (current) { current.disabled = false; current.textContent = 'Добавить в общий архив'; }
+    }
   };
 }
 
@@ -423,11 +456,11 @@ function openSourcesModal() {
     <p style="margin-top:0;color:#c9beb0">Для всех портретов героев и кадров военной хроники использованы подлинные архивные фотографии в высоком качестве.</p>
     <ol class="src-list">
       <li>Сведения о ходе и датах Битвы за Москву (30 сентября 1941 — 20 апреля 1942): <a href="https://ru.wikipedia.org/wiki/Битва_за_Москву" target="_blank" rel="noopener">Википедия</a>, проект <a href="https://www.mos.ru/city/projects/may-defense/" target="_blank" rel="noopener">«Оборона Москвы» (mos.ru)</a>, ОБД «Мемориал» и «Подвиг народа».</li>
-      <li>Первый экран — авторский фон: Кремль, бой и портрет полководца.</li>
+      <li>Первый экран — художественная композиция проекта; это иллюстрация, а не документальная фотография.</li>
       <li>Фотохроника битвы и тыла — «Зимняя война» (RIAN #284), «Атака под Москвой» (RIAN #4406), «Оборона Москвы» (RIAN #46802), «Подбитый Pz.II» (RIAN #2567), парад 7 ноября 1941, ополченцы, бой под Москвой, аэростаты, укрепления, заводы и тушение зажигательных бомб — фотоархив РИА Новости на Викискладе, CC BY-SA 3.0.</li>
       <li>Портреты героев — Зоя Космодемьянская (1941), Георгий Жуков (1944–1945), Иван Панфилов (1941), Константин Рокоссовский (1945), Лев Доватор (1941) — Викисклад, общественное достояние; Виктор Талалихин (1941, mos.ru), Михаил Катуков и Юрий Левитан — Викисклад, CC BY 4.0.</li>
       <li>Оркестр на параде 7 ноября 1941 — фото В. Малышева, Главархив Москвы, CC BY 4.0. Кинохроника: <a href="https://archive.org/details/ParadeOnRedSquareOnNovember7th1941" target="_blank" rel="noopener">Internet Archive</a>.</li>
-      <li>Художественный мемориальный фон раздела «Мы помним...» сохранён по авторскому макету проекта.</li>
+      <li>Мемориальный образ раздела «Мы помним...» — художественное оформление проекта, не архивный фотоснимок.</li>
     </ol>
     <p style="margin-top:1.3rem;padding-top:1rem;border-top:1px solid rgba(218,204,185,.16);font-size:.86rem;color:#9d9081">
       Конкурсная работа «Страницы народного подвига. Битва за Москву» · Колледж информатики и программирования Финансового университета при Правительстве РФ.
@@ -480,7 +513,7 @@ let tk = 0;
   requestAnimationFrame(snowLoop);
 })();
 
-/* Opening countdown: dates run from 30 September to 5 December 1941 */
+/* Archival opening sequence */
 const msg = 'ГОВОРИТ МОСКВА...';
 let mi = 0;
 const ty = setInterval(() => {
@@ -488,16 +521,21 @@ const ty = setInterval(() => {
   if (mi >= msg.length) clearInterval(ty);
 }, 110);
 let pr = 0;
-const t0 = Date.parse('1941-09-30');
-const t1 = Date.parse('1941-12-05');
-const li = setInterval(() => {
-  pr += Math.random() * 5 + 2;
-  if (pr >= 100) {
-    pr = 100;
-    clearInterval(li);
-    setTimeout(() => $('#ld').classList.add('off'), 500);
-  }
+const t0 = Date.UTC(1941, 8, 30);
+const t1 = Date.UTC(1942, 3, 20);
+const loaderStarted = performance.now();
+const loaderTick = () => {
+  const elapsed = performance.now() - loaderStarted;
+  const visualProgress = Math.min(100, elapsed / 1900 * 100);
+  const ready = document.readyState === 'complete';
+  pr = ready ? Math.min(100, Math.max(visualProgress, 94) + 6 * Math.min(1, (elapsed - 1900) / 450)) : Math.min(92, visualProgress);
   $('#lb').style.width = pr + '%';
   const d = new Date(t0 + (t1 - t0) * pr / 100);
-  $('#ldd').textContent = String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + '.1941';
-}, 110);
+  $('#ldd').textContent = String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + d.getUTCFullYear();
+  if (pr >= 100 && ready) {
+    $('#ld').classList.add('off');
+    return;
+  }
+  requestAnimationFrame(loaderTick);
+};
+requestAnimationFrame(loaderTick);
