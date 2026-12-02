@@ -1,0 +1,892 @@
+:root{
+  --bg:#15100d;
+  --bg-deep:#100c0a;
+  --bg-warm:#1d1612;
+  --card:#191310;
+  --cream:#e8dfd0;
+  --text:#d2c6b6;
+  --mute:#9d9081;
+  --red:#9b241c;
+  --red-hi:#b82e24;
+  --red-dim:rgba(155,36,28,.45);
+  --edge:rgba(218,204,185,.26);
+  --edge-hi:rgba(232,223,208,.56);
+  --paper:#d5c6ae;
+  --paper-light:#ece2cf;
+  --ink-paper:#241c16;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:16px/1.64 'PT Serif',Georgia,serif;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Very light paper grain. Page edges stay almost even. */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:78;
+  opacity:.08;
+  background:linear-gradient(90deg,rgba(0,0,0,.22) 0%,transparent 1.6%,transparent 98.4%,rgba(0,0,0,.22) 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:79;
+  opacity:.028;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Opening date countdown, same idea as the earlier pages */
+#ld{
+  position:fixed;inset:0;z-index:200;
+  background:#100c0a;
+  display:grid;place-items:center;text-align:center;
+  transition:opacity 1s,visibility 1s;
+}
+#ld.off{opacity:0;visibility:hidden;pointer-events:none}
+#ld .t{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  letter-spacing:.22em;text-transform:uppercase;
+  color:#c9a24b;font-size:1.05rem;min-height:1.5em;font-weight:600;
+}
+#ld .d{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(2.8rem,10vw,6.2rem);
+  font-weight:700;line-height:1;color:var(--cream);margin:.22em 0 .35em;
+}
+#ld .b{width:min(320px,70vw);height:3px;background:#332d26;margin:0 auto}
+#ld .b i{display:block;height:100%;width:0;background:var(--red-hi)}
+#ld .k{color:var(--mute);font-size:.84rem;margin-top:1.05em}
+
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:1px solid var(--edge-hi);outline-offset:3px}
+
+.container{width:100%;max-width:1160px;margin:0 auto;padding:0 5vw}
+
+/* ================= SMOOTH REVEAL ANIMATIONS ================= */
+.rv{
+  opacity:0;
+  transform:translateY(26px);
+  filter:blur(1.5px);
+  transition:opacity .95s cubic-bezier(.22,1,.36,1),transform .95s cubic-bezier(.22,1,.36,1),filter .95s cubic-bezier(.22,1,.36,1);
+  transition-delay:var(--d,0ms);
+}
+.rv.on{opacity:1;transform:none;filter:none}
+
+.rv-album{
+  opacity:0;
+  transform:translateY(32px) scale(.96) rotate(var(--tilt,0deg));
+  transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .95s cubic-bezier(.22,1,.36,1),box-shadow .35s ease;
+  transition-delay:var(--d,0ms);
+}
+.rv-album.on{
+  opacity:1;
+  transform:translateY(0) scale(1) rotate(var(--tilt,0deg));
+}
+
+@keyframes heroDrift{
+  0%{transform:scale(1.02) translate3d(0,0,0)}
+  100%{transform:scale(1.08) translate3d(-1.2%,-0.8%,0)}
+}
+@keyframes heroRise{
+  from{opacity:0;transform:translateY(22px)}
+  to{opacity:1;transform:none}
+}
+.h-anim{opacity:0;animation:heroRise 1s cubic-bezier(.22,1,.36,1) forwards}
+.h-d1{animation-delay:.12s}
+.h-d2{animation-delay:.28s}
+.h-d3{animation-delay:.46s}
+.h-d4{animation-delay:.64s}
+
+/* Soft page edge between sections: a low wave, not a torn sheet */
+.paper-rip{
+  position:absolute;left:0;right:0;z-index:6;
+  line-height:0;pointer-events:none;overflow:hidden;
+}
+.paper-rip.bot{bottom:-1px}
+.paper-rip.top{top:-1px}
+.paper-rip svg{width:100%;height:14px;display:block}
+
+/* ================= TOP NAVIGATION ================= */
+.topbar{
+  position:absolute;top:0;left:0;right:0;z-index:40;
+  padding:22px 28px;
+  background:linear-gradient(180deg,rgba(14,10,8,.85) 0%,rgba(14,10,8,.38) 68%,rgba(14,10,8,0) 100%);
+}
+.topbar-in{
+  width:100%;margin:0;
+  display:flex;align-items:center;justify-content:space-between;gap:1.5rem;
+}
+.topbar-right{
+  display:flex;align-items:center;gap:2rem;margin-left:auto;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:.75rem;
+  text-decoration:none;color:var(--cream);
+}
+.brand-star{
+  width:34px;height:34px;flex:none;
+  filter:drop-shadow(0 0 10px rgba(179,45,36,.52));
+}
+.brand-txt{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  text-transform:uppercase;line-height:1.08;letter-spacing:.08em;
+}
+.brand-txt small{display:block;font-size:.78rem;color:#c7bba9;font-weight:600}
+.brand-txt strong{display:block;font-size:.98rem;color:var(--cream);font-weight:700}
+
+.nav-links{display:flex;align-items:center;gap:2.2rem}
+.nav-links a{
+  font-family:'PT Serif',Georgia,serif;
+  font-size:.94rem;color:#d6cbbd;text-decoration:none;
+  letter-spacing:.02em;transition:color .2s;position:relative;
+}
+.nav-links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;
+  background:var(--red-hi);transform:scaleX(0);transform-origin:left;transition:transform .28s ease;
+}
+.nav-links a:hover{color:var(--cream)}
+.nav-links a:hover::after{transform:scaleX(1)}
+
+.mem-btn{
+  display:inline-flex;align-items:center;gap:.55rem;
+  padding:.52rem 1.05rem;
+  background:rgba(22,15,12,.68);
+  border:1px solid var(--edge);
+  border-radius:2px;
+  font-family:'PT Serif',Georgia,serif;font-size:.86rem;color:var(--cream);
+  transition:.22s;
+}
+.mem-btn:hover{border-color:var(--edge-hi);background:rgba(155,36,28,.34)}
+.mem-btn svg{width:14px;height:16px;flex:none}
+
+/* ================= BAND 1: HERO ================= */
+#hero{
+  position:relative;
+  min-height:670px;
+  height:min(94vh,840px);
+  padding:0;
+  overflow:hidden;
+  background:#120e0c;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background:url('../images/geroi/hero-slide.jpg') 72% center/cover no-repeat;
+}
+.hero-bg::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(16,11,9,.9) 0%,rgba(16,11,9,.72) 24%,rgba(16,11,9,.28) 46%,transparent 64%),
+    linear-gradient(180deg,rgba(16,11,9,.28) 0%,transparent 16%,transparent 76%,#15100d 100%);
+}
+#sn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.hero-copy{
+  position:relative;z-index:3;
+  display:flex;align-items:stretch;
+  height:100%;
+  max-width:min(74%,920px);
+  padding:108px 3vw 64px 40px;
+}
+
+.hero-content{
+  position:relative;z-index:3;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
+  width:100%;height:100%;
+  max-width:none;
+}
+.hero-tail{max-width:34rem}
+.hero-ink{
+  background-image:
+    linear-gradient(180deg,rgba(255,250,242,.72) 0%,rgba(255,250,242,0) 46%,rgba(72,52,32,.28) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,#f7f1e6 0%,#e4d3ba 48%,#c9b498 100%);
+  background-size:100% 100%,140px 140px,100% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+.hero-dates{
+  font-family:'Cormorant Garamond','PT Serif',Georgia,serif;
+  font-style:italic;
+  font-weight:500;
+  font-size:clamp(1.2rem,1.9vw,1.65rem);
+  line-height:1.25;
+  margin:0;
+  filter:drop-shadow(0 2px 10px rgba(0,0,0,.65));
+}
+.hero-title{
+  margin:0;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-weight:700;
+  text-transform:uppercase;
+  line-height:.9;
+}
+.hero-title .t1,
+.hero-title .t2{filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))}
+.hero-title .t1{
+  display:block;
+  font-size:clamp(2.4rem,6.4vw,5.6rem);
+  font-weight:600;letter-spacing:.04em;
+}
+.hero-title .t2{
+  display:block;
+  font-size:clamp(3.5rem,9.6vw,8.4rem);
+  font-weight:700;letter-spacing:.015em;margin-top:.04em;
+}
+.hero-sub{
+  font-family:'Cormorant Garamond','PT Serif',Georgia,serif;
+  font-style:italic;
+  font-weight:500;
+  font-size:clamp(1.28rem,2.05vw,1.85rem);
+  line-height:1.32;
+  max-width:18em;
+  margin:0 0 1.35rem;
+  filter:drop-shadow(0 2px 12px rgba(0,0,0,.7));
+}
+.btn-crimson{
+  display:inline-flex;align-items:center;gap:.55rem;
+  padding:.78rem 1.7rem;
+  background:linear-gradient(180deg,#a62920,#821c15);
+  border:1px solid rgba(226,120,104,.34);
+  border-radius:2px;
+  color:#f5ede0;
+  font-family:'PT Serif',Georgia,serif;
+  font-size:.95rem;
+  text-decoration:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.55);
+  transition:.24s;
+}
+.btn-crimson:hover{
+  background:linear-gradient(180deg,#bd3126,#972219);
+  transform:translateY(-1px);
+  box-shadow:0 12px 28px rgba(0,0,0,.68);
+}
+
+/* ================= BAND 2: О БИТВЕ (OLD TEXTBOOK PAGE) ================= */
+#about{
+  position:relative;
+  background:
+    radial-gradient(65% 80% at 52% 45%,rgba(66,47,36,.34) 0%,transparent 70%),
+    linear-gradient(180deg,#15100d 0%,#1a1410 52%,#16110e 100%);
+  padding:66px 0 92px;
+}
+#about > .container{max-width:none;padding:0 28px}
+.about-grid{
+  display:grid;
+  grid-template-columns:minmax(220px,300px) minmax(260px,400px) 190px;
+  justify-content:center;
+  column-gap:clamp(40px,4.5vw,72px);
+  align-items:center;
+}
+.about-copy{justify-self:end;max-width:300px}
+.stats-stack{justify-self:start}
+.about-head{
+  display:flex;align-items:center;gap:.9rem;
+  margin-bottom:1.45rem;
+}
+.about-head::before{
+  content:"";width:52px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(218,204,185,.5));
+}
+.about-head h2{
+  margin:0;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(1.65rem,2.6vw,2.15rem);
+  font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--cream);
+}
+.about-copy p{
+  margin:0 0 1.15rem;font-size:.96rem;line-height:1.64;color:var(--text);
+}
+.link-more{
+  display:inline-flex;align-items:center;gap:.4rem;
+  margin-top:.5rem;padding-bottom:.42rem;
+  font-size:.95rem;color:var(--cream);
+  border-bottom:1px solid var(--red-hi);
+  background:none;border-top:0;border-left:0;border-right:0;
+  transition:.22s;
+}
+.link-more:hover{color:#fff;border-bottom-color:var(--cream)}
+
+/* Aged photo: even rectangle, sepia only. No torn edge and no crease. */
+.torn-photo-wrap{
+  position:relative;margin:0;
+  --tilt:1.5deg;
+  filter:drop-shadow(0 16px 24px rgba(0,0,0,.55));
+}
+.about-shot{
+  z-index:2;
+  justify-self:center;
+  width:min(420px,100%);
+  margin:0;
+}
+.about-shot.rv-album.on{
+  transform:translateY(0) rotate(-3.2deg);
+}
+.about-shot.rv-album.on:hover{
+  transform:translateY(-6px) rotate(-2deg);
+}
+.about-shot .torn-paper-sheet img{
+  aspect-ratio:16/10.2;
+  min-height:0;
+}
+.torn-paper-sheet{
+  position:relative;
+  background:#cbbda6;
+  padding:7px;
+}
+.torn-paper-sheet img{
+  width:100%;aspect-ratio:16/10.5;object-fit:cover;
+  filter:sepia(16%) saturate(.92) contrast(1.04) brightness(1.04);
+}
+
+/* Stats column */
+.stats-stack{display:grid;gap:1.55rem;text-align:center}
+.stat-row{display:flex;flex-direction:column;align-items:center}
+.stat-row svg{width:52px;height:30px;margin-bottom:.28rem;fill:#b8a892;opacity:.74}
+.stat-val{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(1.55rem,2.1vw,1.9rem);
+  font-weight:700;line-height:1.05;color:var(--cream);letter-spacing:.02em;
+  white-space:nowrap;
+}
+.stat-cap{font-size:.82rem;line-height:1.35;color:#b0a393;margin-top:.18rem}
+
+/* ================= BAND 3: ГЕРОИ БИТВЫ (OLD PHOTO ALBUM) ================= */
+#heroes{
+  position:relative;
+  background:
+    radial-gradient(70% 55% at 50% 10%,rgba(62,45,35,.32) 0%,transparent 70%),
+    linear-gradient(180deg,#1a1410 0%,#18120f 55%,#140f0c 100%);
+  padding:74px 0 98px;
+}
+.section-divider-head{
+  display:flex;align-items:center;justify-content:center;gap:1.5rem;
+  margin-bottom:.45rem;
+}
+.section-divider-head::before,
+.section-divider-head::after{
+  content:"";flex:0 1 220px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(218,204,185,.42),transparent);
+}
+.section-divider-head h2{
+  margin:0;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(1.9rem,3.4vw,2.65rem);
+  font-weight:600;text-transform:uppercase;letter-spacing:.12em;
+  color:var(--cream);white-space:nowrap;
+}
+.section-sub{
+  text-align:center;
+  font-family:'Cormorant Garamond','PT Serif',Georgia,serif;
+  font-style:italic;font-size:1.32rem;color:#c8bdb0;
+  margin:0 0 2.6rem;
+}
+
+#heroes > .container{max-width:none;padding:0 28px}
+.heroes-row{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:clamp(28px,4.2vw,76px);
+  align-items:stretch;
+}
+
+/* Old-album deckled/torn photo card wrapper for authentic drop shadow */
+.album-slot{
+  position:relative;
+  display:flex;
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.68));
+  transition:transform .38s cubic-bezier(.22,1,.36,1),filter .35s ease;
+}
+.album-slot:hover{
+  transform:translateY(-7px) rotate(0deg) !important;
+  filter:drop-shadow(0 24px 36px rgba(0,0,0,.85));
+  z-index:5;
+}
+
+/* Subtle vintage album photo-corners (уголки из старого фотоальбома) */
+.album-slot::before,
+.album-slot::after{
+  content:"";position:absolute;z-index:6;pointer-events:none;
+  width:20px;height:20px;
+  border-color:rgba(218,204,185,.48);
+  transition:border-color .28s ease;
+}
+.album-slot::before{
+  top:-3px;left:-3px;
+  border-top:2px solid rgba(218,204,185,.48);
+  border-left:2px solid rgba(218,204,185,.48);
+}
+.album-slot::after{
+  top:-3px;right:-3px;
+  border-top:2px solid rgba(218,204,185,.48);
+  border-right:2px solid rgba(218,204,185,.48);
+}
+.album-slot:hover::before,
+.album-slot:hover::after{border-color:rgba(184,46,36,.85)}
+
+.hero-card{
+  position:relative;
+  width:100%;
+  display:flex;flex-direction:column;
+  background:#1c1512;
+  padding:5px 5px 0;
+  border:0;
+  text-align:center;
+  overflow:hidden;
+  border:1px solid rgba(218,204,185,.18);
+}
+
+.hero-card .portrait{
+  position:relative;
+  width:100%;
+  aspect-ratio:3/3.7;
+  overflow:hidden;
+  background:#140f0d;
+}
+.hero-card .portrait img{
+  width:100%;height:100%;
+  object-fit:cover;object-position:center 18%;
+  filter:sepia(14%) saturate(.94) contrast(1.05) brightness(1.05);
+  transition:transform .5s cubic-bezier(.22,1,.36,1),filter .35s ease;
+}
+.hero-card:hover .portrait img{
+  transform:scale(1.04);
+  filter:sepia(8%) saturate(1) contrast(1.06) brightness(1.08);
+}
+/* Warm vignette dissolve into aged dark album base */
+.hero-card .portrait::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(92% 82% at 50% 30%,transparent 62%,rgba(22,15,12,.28) 100%),
+    linear-gradient(180deg,transparent 70%,rgba(28,21,18,.72) 100%);
+}
+.hero-card .meta{
+  position:relative;z-index:2;
+  padding:.65rem .7rem 1.2rem;
+  flex:1;display:flex;flex-direction:column;justify-content:flex-start;
+  background:#1c1512;
+}
+.hero-card h3{
+  margin:0 0 .35rem;
+  font-family:'PT Serif',Georgia,serif;
+  font-size:1.02rem;font-weight:700;line-height:1.22;color:var(--cream);
+}
+.hero-card p{
+  margin:0;
+  font-family:'Cormorant Garamond','PT Serif',Georgia,serif;
+  font-style:italic;font-size:.95rem;line-height:1.28;color:#a89b8b;
+}
+
+/* 5th Spotlight Poster Card: "Их подвиг бессмертен" */
+.immortal-card{
+  position:relative;
+  width:100%;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  padding:1.65rem 1.15rem 1.35rem;
+  overflow:hidden;text-align:center;
+  background:#1a120f;
+  border:1px solid rgba(218,204,185,.18);
+}
+.immortal-card img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 38%;
+  filter:sepia(18%) saturate(.88) contrast(1.08) brightness(.82);
+  transition:transform .55s cubic-bezier(.22,1,.36,1);
+}
+.immortal-card:hover img{transform:scale(1.06)}
+.immortal-card::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(70% 55% at 70% 60%,rgba(155,34,25,.42),transparent 72%),
+    linear-gradient(180deg,rgba(20,14,11,.85) 0%,rgba(20,14,11,.25) 42%,rgba(20,14,11,.35) 68%,rgba(18,13,10,.92) 100%);
+  box-shadow:inset 0 0 0 1px rgba(218,204,185,.24);
+}
+.immortal-card > *{position:relative;z-index:2}
+.immortal-title{
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-style:italic;font-size:1.92rem;line-height:1.06;
+  color:#ede4d5;text-shadow:0 3px 16px rgba(0,0,0,.85);
+}
+.immortal-card .btn-crimson{padding:.62rem 1.05rem;font-size:.86rem;white-space:nowrap}
+
+/* ================= BAND 4: МЫ ПОМНИМ... (GRANDMOTHER WITH RED CARNATIONS) ================= */
+#memory{
+  position:relative;
+  min-height:0;
+  padding:0;
+  overflow:hidden;
+  background:#140e0c;
+}
+.memory-frame{
+  position:relative;line-height:0;
+  overflow:hidden;
+  width:100%;
+  aspect-ratio:1376/718;
+}
+.memory-photo{
+  position:absolute;left:0;bottom:0;
+  width:100%;
+  height:auto;
+}
+.memory-grade{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,transparent 0%,transparent 38%,rgba(14,10,8,.28) 62%,rgba(14,10,8,.55) 100%),
+    linear-gradient(180deg,rgba(20,15,12,.22) 0%,transparent 14%,transparent 86%,rgba(17,13,11,.4) 100%);
+}
+#memory > .container{
+  position:absolute;inset:0;
+  max-width:none;width:100%;margin:0;
+  padding:0 4vw;
+  display:flex;align-items:center;
+}
+.memory-grid{
+  position:relative;z-index:3;
+  display:grid;
+  grid-template-columns:minmax(220px,.9fr) minmax(0,1.15fr) minmax(240px,.85fr);
+  gap:1.8rem;
+  align-items:center;
+}
+.memory-script{text-align:center}
+.memory-script h2{
+  margin:0;
+  font-family:'Cormorant Garamond','PT Serif',Georgia,serif;
+  font-style:italic;font-weight:600;
+  font-size:clamp(2.8rem,5.2vw,4.5rem);
+  line-height:1;color:#f3eadc;
+  transform:rotate(-4deg);
+  white-space:nowrap;
+  text-shadow:0 5px 24px rgba(0,0,0,.92);
+}
+.memory-script p{
+  margin:.7rem 0 0;
+  font-family:'Cormorant Garamond','PT Serif',Georgia,serif;
+  font-style:italic;font-size:clamp(1.18rem,1.9vw,1.5rem);
+  color:#e4d9c8;transform:rotate(-3deg);
+  text-shadow:0 2px 14px rgba(0,0,0,.92);
+}
+.memory-right p{
+  margin:0 0 1.4rem;font-size:.94rem;line-height:1.6;
+  color:#e2d8ca;text-shadow:0 2px 12px rgba(0,0,0,.92);
+}
+.btn-outline{
+  display:inline-flex;align-items:center;gap:.55rem;
+  padding:.68rem 1.45rem;
+  background:rgba(18,13,11,.58);
+  border:1px solid rgba(232,223,208,.48);
+  border-radius:2px;color:#f0e7d8;
+  font-family:'PT Serif',Georgia,serif;font-size:.92rem;
+  transition:.22s;
+}
+.btn-outline:hover{
+  border-color:var(--cream);
+  background:rgba(155,36,28,.45);
+  color:#fff;
+}
+
+/* ================= BAND 5: FOOTER ================= */
+footer{
+  position:relative;
+  background:#110d0b;
+  border-top:1px solid rgba(218,204,185,.14);
+  padding:28px 0;
+  overflow:hidden;
+}
+.footer-in{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1.5rem;flex-wrap:wrap;
+}
+.footer-motto{
+  font-family:'Cormorant Garamond','PT Serif',Georgia,serif;
+  font-style:italic;font-size:1.15rem;color:#b6a998;letter-spacing:.03em;
+}
+.footer-right{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.footer-credits{
+  position:relative;z-index:2;
+  margin:1.15rem 0 0;padding-top:1rem;
+  border-top:1px solid rgba(218,204,185,.14);
+  color:#9d9081;font-size:.86rem;line-height:1.55;
+}
+.ft-icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:32px;padding:0 .8rem;gap:.4rem;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(218,204,185,.22);
+  border-radius:2px;color:#d0c4b4;
+  font-size:.82rem;text-decoration:none;transition:.2s;
+}
+.ft-icon-btn:hover{border-color:var(--red-hi);color:#fff;background:rgba(155,36,28,.24)}
+.kremlin-sil{
+  position:absolute;right:2vw;bottom:0;height:88%;opacity:.12;pointer-events:none;z-index:1;
+}
+
+/* ================= INTERACTIVE ARCHIVAL MODALS (UNIFIED STYLE, NO YELLOW, NO DIAMONDS) ================= */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(10,7,6,.86);
+  backdrop-filter:blur(5px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .32s ease,visibility .32s ease;
+}
+.modal-backdrop.open{opacity:1;visibility:visible;pointer-events:auto}
+.modal-box{
+  position:relative;
+  width:min(980px,100%);
+  max-height:90vh;
+  overflow-y:auto;
+  background:
+    radial-gradient(80% 50% at 50% 0%,rgba(54,39,30,.45),transparent 65%),
+    #18120f;
+  border:1px solid rgba(218,204,185,.28);
+  box-shadow:0 30px 76px rgba(0,0,0,.92),inset 0 0 40px rgba(0,0,0,.45);
+  padding:28px 34px 34px;
+  transform:translateY(22px) scale(.98);
+  transition:transform .38s cubic-bezier(.22,1,.36,1);
+}
+.modal-backdrop.open .modal-box{transform:none}
+
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding-bottom:14px;margin-bottom:22px;
+  border-bottom:1px solid rgba(218,204,185,.18);
+}
+.modal-head h3{
+  margin:0;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(1.6rem,3vw,2.2rem);
+  text-transform:uppercase;letter-spacing:.09em;color:var(--cream);
+}
+.modal-close{
+  width:36px;height:36px;border-radius:2px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(218,204,185,.28);
+  color:var(--cream);font-size:1.35rem;line-height:1;transition:.2s;
+}
+.modal-close:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+/* Modal Tabs (unified parchment + crimson) */
+.mtabs{display:flex;gap:.6rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.mtabs button{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(218,204,185,.24);
+  padding:.48rem 1.1rem;
+  font-family:'PT Serif',serif;font-size:.9rem;color:#cfc4b4;
+  border-radius:2px;transition:.2s;
+}
+.mtabs button:hover{border-color:var(--edge-hi);color:var(--cream)}
+.mtabs button.active{background:var(--red);border-color:var(--red);color:#f7f0e4}
+
+/* Dossier layout inside Modal (old album photo + unified typography) */
+.hero-pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+.hero-pills button{
+  background:#211915;border:1px solid rgba(218,204,185,.22);
+  padding:.4rem .88rem;font-size:.86rem;color:#d6cab9;border-radius:2px;transition:.2s;
+}
+.hero-pills button:hover{border-color:var(--edge-hi);color:#fff}
+.hero-pills button.active{background:var(--red);border-color:var(--red);color:#fff}
+
+.dossier-grid{
+  display:grid;grid-template-columns:265px minmax(0,1fr);gap:2rem;align-items:start;
+  animation:heroRise .45s cubic-bezier(.22,1,.36,1);
+}
+.dossier-pic{margin:0;filter:drop-shadow(0 16px 26px rgba(0,0,0,.72))}
+.dossier-pic .torn-paper-sheet{padding:9px 10px 11px}
+.dossier-pic .torn-paper-sheet img{
+  width:100%;height:auto;max-height:480px;object-fit:contain;object-position:center top;
+  filter:sepia(14%) saturate(.94) contrast(1.04) brightness(1.03);
+}
+.dossier-pic figcaption{font-size:.8rem;color:var(--mute);margin-top:.65rem;line-height:1.45;font-style:italic}
+.dossier-body h4{
+  margin:0 0 .35rem;font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:2.1rem;color:var(--cream);line-height:1.05;
+}
+.dossier-role{
+  display:inline-block;
+  font-style:italic;color:#c9bdb0;
+  padding-bottom:.45rem;margin-bottom:1rem;
+  border-bottom:1px solid var(--red);font-size:1rem;
+}
+.dossier-body p{margin:0 0 .85rem;color:var(--text);line-height:1.68}
+.dossier-meta{
+  margin-top:1.1rem;padding-top:.85rem;
+  border-top:1px solid rgba(218,204,185,.16);
+  color:var(--mute);font-size:.9rem;font-style:italic;
+}
+
+/* ================= REDESIGNED CHRONICLE (NO DIAMONDS, NO YELLOW) ================= */
+.tl-list{
+  position:relative;
+  margin-left:4px;
+  padding-left:30px;
+  border-left:1px solid rgba(218,204,185,.24);
+}
+.tl-item{
+  position:relative;
+  padding-bottom:2.3rem;
+  animation:heroRise .55s cubic-bezier(.22,1,.36,1) both;
+}
+.tl-item:last-child{padding-bottom:.4rem}
+/* Subtle wartime ledger horizontal crimson tick — NO diamonds! */
+.tl-item::before{
+  content:"";
+  position:absolute;left:-30px;top:.72rem;
+  width:20px;height:1px;
+  background:var(--red-hi);
+}
+.tl-item time{
+  display:inline-block;
+  font-family:'Cormorant Garamond','PT Serif',Georgia,serif;
+  font-style:italic;font-weight:600;
+  font-size:1.08rem;letter-spacing:.03em;
+  color:var(--cream);
+  padding:2px 10px 2px 0;
+  border-bottom:1px solid rgba(155,36,28,.65);
+  margin-bottom:.4rem;
+}
+.tl-item h4{
+  margin:.15rem 0 .42rem;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:1.65rem;font-weight:700;color:var(--cream);line-height:1.12;
+}
+.tl-item p{margin:0 0 .95rem;color:var(--text);font-size:.95rem;max-width:44em}
+.tl-item figure{
+  margin:0;max-width:490px;
+  filter:drop-shadow(0 14px 22px rgba(0,0,0,.65));
+}
+.tl-item figure .torn-paper-sheet{padding:8px 9px 10px}
+.tl-item figure .torn-paper-sheet img{aspect-ratio:16/10;max-height:240px}
+.tl-item figure figcaption{font-size:.8rem;color:var(--mute);margin-top:.55rem;font-style:italic}
+
+/* ================= INTERACTIVE STAFF MAP (UNIFIED SEPIA + CRIMSON, NO YELLOW) ================= */
+.map-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+svg.map{
+  width:100%;height:auto;
+  background:#140f0c;
+  border:1px solid rgba(218,204,185,.22);
+}
+.fl{fill:none;stroke-width:3.6;stroke-dasharray:10 8;animation:fl 1.1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-18}}
+.city{cursor:pointer}
+.city circle{fill:#d9cebc;stroke:#140f0c;stroke-width:2.5;transition:r .22s,fill .22s,stroke .22s}
+.city:hover circle{r:9;fill:#fff}
+.city.on circle{r:10;fill:var(--red-hi);stroke:#efe6d5;stroke-width:2.5}
+.city text{font-family:'PT Serif',serif;font-size:13.5px;fill:var(--cream);pointer-events:none}
+
+.city-info{
+  border-left:2px solid var(--red);
+  padding:.2rem 0 .2rem 1.2rem;
+  animation:heroRise .38s ease;
+}
+.city-info h4{margin:0 0 .4rem;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.78rem;color:var(--cream)}
+.city-info p{margin:0 0 .8rem;color:var(--text);font-size:.94rem}
+.city-info figure{margin:0;filter:drop-shadow(0 12px 18px rgba(0,0,0,.6))}
+.city-info figure .torn-paper-sheet{padding:7px 8px 9px}
+.city-info figure .torn-paper-sheet img{max-height:190px;aspect-ratio:16/10}
+.city-info figcaption{font-size:.78rem;color:var(--mute);margin-top:.45rem;font-style:italic}
+
+/* ================= STORIES GRID (UNIFIED ALBUM STYLE) ================= */
+.stories-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:20px}
+.story-card{
+  background:#140f0c;
+  border:1px solid rgba(218,204,185,.2);
+  padding:10px 10px 14px;
+  animation:heroRise .5s cubic-bezier(.22,1,.36,1) both;
+}
+.story-card .torn-paper-sheet{padding:6px 7px 8px;margin-bottom:.85rem}
+.story-card .torn-paper-sheet img{height:160px;aspect-ratio:auto}
+.story-card .sbd{padding:0 .35rem}
+.story-card h4{margin:0 0 .35rem;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.45rem;color:var(--cream)}
+.story-card p{margin:0;font-size:.9rem;color:#c9beb0;line-height:1.54}
+.story-card a{color:var(--cream);border-bottom:1px solid var(--red-hi);text-decoration:none}
+.story-card a:hover{color:#fff}
+.story-card .scap{font-size:.76rem;color:var(--mute);margin-top:.55rem;font-style:italic}
+
+/* ================= FAMILY ARCHIVE & CANDLE (UNIFIED PALETTE) ================= */
+.candle-bar{
+  display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;
+  padding:1rem 1.25rem;background:#130e0c;
+  border:1px solid rgba(218,204,185,.2);margin-bottom:1.5rem;
+}
+.candle-ico{width:24px;height:48px;position:relative;flex:none}
+.candle-ico i{position:absolute;bottom:0;left:50%;width:6px;height:22px;margin-left:-3px;background:#e4d7c0}
+.candle-ico b{
+  position:absolute;bottom:20px;left:50%;width:14px;height:24px;margin-left:-7px;
+  background:radial-gradient(#fff5e6,#d86a42 48%,#9b241c);
+  border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  animation:flicker .28s infinite alternate;
+}
+@keyframes flicker{from{transform:scale(1,1) rotate(-2.5deg)}to{transform:scale(.9,1.08) rotate(2.5deg)}}
+.candle-cnt{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.45rem;color:var(--cream);font-weight:600}
+
+.arch-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.6rem;align-items:start}
+.arch-form{
+  display:grid;gap:10px;
+  background:var(--paper-light);color:var(--ink-paper);
+  padding:1.35rem;border-top:4px solid var(--red);
+  box-shadow:0 16px 32px rgba(0,0,0,.55);
+}
+.arch-form h4{margin:0;color:var(--red);font-family:'Cormorant Garamond',Georgia,serif;font-size:1.55rem}
+.arch-form label{display:block;font-size:.84rem;font-weight:700;margin-bottom:.15rem}
+.arch-form input,.arch-form textarea{
+  width:100%;font:inherit;font-size:.9rem;padding:.45em .55em;
+  border:1px solid #b5a78f;background:#faf4e8;color:var(--ink-paper);
+}
+.arch-list{display:grid;gap:12px}
+.arch-card{
+  display:flex;gap:.9rem;background:var(--paper-light);color:var(--ink-paper);
+  padding:.95rem;border-left:5px solid var(--red);
+}
+.arch-card img{width:88px;height:112px;object-fit:cover;object-position:center 18%;flex:none;filter:sepia(.2) saturate(.9) contrast(1.04) brightness(1.03)}
+.arch-card h4{margin:0 0 .2rem;color:var(--red);font-size:1.15rem}
+.arch-card p{margin:.15rem 0;font-size:.88rem;line-height:1.45}
+.arch-empty{border:1px dashed rgba(218,204,185,.28);padding:1.15rem;color:var(--mute);font-size:.92rem}
+
+.src-list{margin:0;padding-left:1.25rem;color:#ccc1b2;font-size:.92rem}
+.src-list li{margin-bottom:.75rem;line-height:1.58}
+.src-list a{color:var(--cream);border-bottom:1px solid var(--red-hi);text-decoration:none}
+.src-list a:hover{color:#fff}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:1060px){
+  .heroes-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  #about > .container{padding:0 22px}
+  .album-slot.immortal-slot{grid-column:span 2;min-height:280px}
+  .about-grid{grid-template-columns:minmax(180px,240px) minmax(200px,320px) 120px;column-gap:28px}
+  .about-shot.rv-album.on{transform:translateY(0) rotate(-2.4deg)}
+  #hero{height:auto;min-height:620px}
+  .hero-bg{background-position:78% center}
+  .hero-copy{max-width:100%;padding:108px 6vw 48px}
+}
+@media(max-width:860px){
+  .about-grid{grid-template-columns:1fr;gap:2.2rem}
+  .about-shot.rv-album.on{transform:none}
+  .about-shot .torn-paper-sheet img{min-height:0}
+  .stats-stack{grid-template-columns:repeat(3,1fr)}
+  .nav-links{display:none}
+  .memory-grid{grid-template-columns:1fr;text-align:center}
+  .memory-spacer{display:none}
+  #memory > .container{position:relative;inset:auto;height:auto;padding:28px 6vw 36px}
+  .memory-right{max-width:34em;margin:0 auto}
+  .dossier-grid,.map-wrap,.arch-grid{grid-template-columns:1fr}
+  .modal-box{padding:20px}
+}
+@media(max-width:620px){
+  .heroes-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .album-slot.immortal-slot{grid-column:span 2}
+  .stats-stack{grid-template-columns:1fr}
+  .mem-btn{padding:.48rem .7rem;font-size:.78rem}
+  .memory-script h2{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .rv,.rv-album,.h-anim{opacity:1!important;transform:none!important;filter:none!important}
+}

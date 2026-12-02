@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Герои Московской битвы — 30 сентября 1941 — 20 апреля 1942</title>
+<meta name="description" content="Интерактивный мемориальный портал «Герои Московской битвы» с подлинными архивными фотографиями, хроникой, картой рубежей и семейным архивом памяти.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="ld" role="status" aria-live="polite">
+  <div>
+    <div class="t" id="lt"></div>
+    <div class="d" id="ldd">30.09.1941</div>
+    <div class="b"><i id="lb"></i></div>
+    <div class="k">Загрузка архива, подождите</div>
+  </div>
+</div>
+
+<!-- TOP NAVIGATION -->
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#hero">
+      <svg class="brand-star" viewBox="0 0 36 36" aria-hidden="true">
+        <defs>
+          <linearGradient id="stGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c43428"/>
+            <stop offset="100%" stop-color="#761711"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#stGrad)" stroke="#d68272" stroke-width=".6" d="M18 2.5l4.4 9.1 10 1.4-7.2 7 1.7 9.9L18 25.2 9.1 29.9l1.7-9.9-7.2-7 10-1.4z"/>
+      </svg>
+      <span class="brand-txt">
+        <small>Герои</small>
+        <strong>Московской битвы</strong>
+      </span>
+    </a>
+
+    <div class="topbar-right">
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="#about">О битве</a>
+        <a href="#heroes">Герои</a>
+        <a href="#stories" data-open="stories">Истории</a>
+        <a href="#memory">Память</a>
+      </nav>
+      <button class="mem-btn" type="button" data-open="memory">Помнить. Чтобы жить</button>
+    </div>
+  </div>
+</header>
+
+<!-- BAND 1: HERO -->
+<section id="hero">
+  <div class="hero-bg" role="img" aria-label="Бой у Кремля: танки, самолёты и полководец на фоне знамени"></div>
+  <canvas id="sn" aria-hidden="true"></canvas>
+
+  <div class="hero-copy">
+    <div class="hero-content">
+      <div class="hero-dates hero-ink h-anim h-d1">30 сентября 1941 —<br>20 апреля 1942</div>
+      <h1 class="hero-title h-anim h-d2">
+        <span class="t1 hero-ink">Московская</span>
+        <span class="t2 hero-ink">битва</span>
+      </h1>
+      <div class="hero-tail h-anim h-d3">
+        <p class="hero-sub hero-ink">Битва, которая<br>сохранила столицу и изменила ход войны</p>
+        <button class="btn-crimson" type="button" data-open="about">Узнать больше →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper-rip bot" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+      <path fill="#15100d" d="M0,40 L0,22 C240,16 480,28 720,22 C960,16 1200,28 1440,20 L1440,40 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- BAND 2: О БИТВЕ -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-copy rv" style="--d:60ms">
+        <div class="about-head"><h2>О битве</h2></div>
+        <p>Московская битва — одно из ключевых сражений Великой Отечественной войны, которое длилось более 6 месяцев и стало первым крупным поражением фашистской армии.</p>
+        <p>Оно показало всему миру: Советский Союз не сломлен. Москва выстояла.</p>
+        <button class="link-more" type="button" data-open="about">Читать подробнее →</button>
+      </div>
+
+      <figure class="torn-photo-wrap about-shot rv-album" style="--d:180ms;--tilt:-3.6deg" title="Зимние бои под Москвой, 1941–1942. Фотоархив РИА Новости">
+        <div class="torn-paper-sheet">
+          <img src="images/geroi/war-winter.jpg" alt="Бойцы Красной армии в белых маскхалатах в зимнем бою под Москвой, 1941–1942">
+        </div>
+      </figure>
+
+      <div class="stats-stack" aria-label="Цифры Московской битвы">
+        <div class="stat-row rv" style="--d:220ms">
+          <svg viewBox="0 0 64 38" aria-hidden="true">
+            <path d="M13 27c0-12 8.5-21 19-21s19 9 19 21l6 4.5H7L13 27z"/>
+          </svg>
+          <div class="stat-val">&gt; 2 000 000</div>
+          <div class="stat-cap">человек участвовали<br>в битве</div>
+        </div>
+        <div class="stat-row rv" style="--d:320ms">
+          <svg viewBox="0 0 68 34" aria-hidden="true">
+            <path d="M19 15l5-7h16l4 7h19v3H46l2 4H14l5-7zM14 23h40a5 5 0 0 1 0 10H14a5 5 0 0 1 0-10zm4 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm9 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm9 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm9 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+          </svg>
+          <div class="stat-val">&gt; 1 700</div>
+          <div class="stat-cap">танков и САУ</div>
+        </div>
+        <div class="stat-row rv" style="--d:420ms">
+          <svg viewBox="0 0 64 34" aria-hidden="true">
+            <path d="M32 2l3 10 23 5v3l-23-2-1 9 7 3v2l-9-1.5L23 32v-2l7-3-1-9-23 2v-3l23-5 3-10z"/>
+          </svg>
+          <div class="stat-val">&gt; 1 000</div>
+          <div class="stat-cap">самолётов</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper-rip bot" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+      <path fill="#1a1410" d="M0,40 L0,24 C240,18 480,30 720,22 C960,14 1200,26 1440,20 L1440,40 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- BAND 3: ГЕРОИ БИТВЫ -->
+<section id="heroes">
+  <div class="container">
+    <div class="section-divider-head rv"><h2>Герои битвы</h2></div>
+    <p class="section-sub rv" style="--d:90ms">Они сражались за Москву. И победили.</p>
+
+    <div class="heroes-row" id="heroesRow"></div>
+  </div>
+</section>
+
+<!-- BAND 4: МЫ ПОМНИМ... (KEPT GRANDMOTHER WITH RED CARNATIONS) -->
+<section id="memory">
+  <div class="paper-rip top" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+      <path fill="#140f0c" d="M0,0 L1440,0 L1440,16 C1200,24 960,12 720,18 C480,24 240,12 0,18 Z"/>
+    </svg>
+  </div>
+
+  <div class="memory-frame">
+    <img class="memory-photo" src="images/geroi/memory-babushka.jpg" alt="Женщина с красными гвоздиками смотрит на зимнюю Москву">
+    <div class="memory-grade" aria-hidden="true"></div>
+  </div>
+
+  <div class="container">
+    <div class="memory-grid">
+      <div class="memory-spacer" aria-hidden="true"></div>
+
+      <div class="memory-script rv" style="--d:80ms">
+        <h2>Мы помним...</h2>
+        <p>И будем помнить всегда.</p>
+      </div>
+
+      <div class="memory-right rv" style="--d:200ms">
+        <p>Память о героях Московской битвы живёт в наших сердцах, в наших семьях, в нашей стране.</p>
+        <button class="btn-outline" type="button" data-open="memory">Сохранить память →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper-rip bot" aria-hidden="true">
+    <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+      <path fill="#110d0b" d="M0,40 L0,22 C240,16 480,28 720,20 C960,12 1200,24 1440,18 L1440,40 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- BAND 5: FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-in">
+      <a class="brand" href="#hero">
+        <svg class="brand-star" viewBox="0 0 36 36" aria-hidden="true">
+          <path fill="#9b241c" d="M18 2.5l4.4 9.1 10 1.4-7.2 7 1.7 9.9L18 25.2 9.1 29.9l1.7-9.9-7.2-7 10-1.4z"/>
+        </svg>
+        <span class="brand-txt">
+          <small>Герои</small>
+          <strong>Московской битвы</strong>
+        </span>
+      </a>
+
+      <div class="footer-motto">Память. История. Люди.</div>
+
+      <div class="footer-right">
+        <button class="ft-icon-btn" type="button" data-open="about">Хроника и карта</button>
+        <button class="ft-icon-btn" type="button" data-open="stories">Истории</button>
+        <button class="ft-icon-btn" type="button" data-open="sources">Источники</button>
+      </div>
+    </div>
+    <p class="footer-credits">
+      Конкурсная работа Колледжа информатики и программирования Финансового университета при Правительстве РФ.<br>
+      Авторы: Шкуратов Константин, Старцева Анастасия, Чеснокова Вероника, группа ИСИП-625.<br>
+      Научный руководитель: Шкурина Елизавета Сергеевна.
+    </p>
+  </div>
+
+  <svg class="kremlin-sil" viewBox="0 0 180 120" aria-hidden="true">
+    <path fill="#d8cbb8" d="M88 4l3 10h-6l3-10zm-4 12h8l9 28H75l9-28zm-13 30h34v18H71V46zm-6 20h46v54H65V66zM0 90h62v30H0V90zm114 0h66v30h-66V90z"/>
+  </svg>
+</footer>
+
+<!-- INTERACTIVE ARCHIVAL MODAL -->
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">Архив</h3>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
