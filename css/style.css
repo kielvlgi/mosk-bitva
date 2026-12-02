@@ -911,3 +911,110 @@ svg.map{
 .arch-consent{display:flex;gap:9px;align-items:flex-start;font-size:.82rem;line-height:1.4;margin:12px 0;}
 .arch-consent input{margin-top:3px;flex:0 0 auto;}
 #mSubmit:disabled{opacity:.65;cursor:wait;}
+/* ================= MOBILE ADAPTATION ================= */
+
+/* Безопасные зоны (чёлка iPhone) и защита от горизонтальной прокрутки */
+html{-webkit-text-size-adjust:100%}
+.topbar{padding-top:max(22px,env(safe-area-inset-top))}
+
+/* Сетка историй не должна вылезать на узких экранах */
+.stories-grid{grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr))}
+
+/* Планшеты и телефоны */
+@media(max-width:860px){
+  .about-copy{justify-self:stretch;max-width:none}
+  .stats-stack{justify-self:stretch}
+  .modal-box{max-height:92vh;max-height:92dvh}
+  .dossier-pic{max-width:340px;margin:0 auto}
+  .dossier-body h4{font-size:1.8rem}
+}
+
+/* Телефоны */
+@media(max-width:620px){
+  body{font-size:15px}
+
+  /* Шапка */
+  .topbar{padding:max(14px,env(safe-area-inset-top)) 14px 14px}
+  .topbar-in{gap:.6rem}
+  .topbar-right{gap:.6rem}
+  .brand{gap:.5rem}
+  .brand-star{width:26px;height:26px}
+  .brand-txt small{font-size:.62rem}
+  .brand-txt strong{font-size:.76rem;letter-spacing:.05em}
+  .mem-btn{padding:.45rem .6rem;font-size:.72rem;max-width:150px;line-height:1.2;text-align:center}
+
+  /* Первый экран */
+  #hero{min-height:560px;min-height:100svh;max-height:760px}
+  .hero-bg{background-position:68% center}
+  .hero-bg::after{
+    background:
+      linear-gradient(180deg,rgba(16,11,9,.78) 0%,rgba(16,11,9,.42) 38%,rgba(16,11,9,.5) 66%,#15100d 100%);
+  }
+  .hero-copy{padding:92px 20px 40px}
+  .hero-sub{margin-bottom:1.1rem}
+  .btn-crimson{padding:.72rem 1.3rem;font-size:.92rem}
+
+  /* О битве */
+  #about{padding:48px 0 64px}
+  #about > .container{padding:0 20px}
+  .about-shot{width:100%}
+  .stats-stack{gap:1.2rem}
+
+  /* Герои */
+  #heroes{padding:52px 0 68px}
+  #heroes > .container{padding:0 16px}
+  .section-divider-head{gap:.8rem}
+  .section-divider-head::before,
+  .section-divider-head::after{flex-basis:40px}
+  .section-divider-head h2{letter-spacing:.07em}
+  .section-sub{font-size:1.15rem;margin-bottom:1.8rem}
+  .hero-card h3{font-size:.9rem}
+  .hero-card p{font-size:.84rem}
+  .immortal-title{font-size:1.6rem}
+  .immortal-card .btn-crimson{white-space:normal}
+
+  /* Мы помним: фото выше, чтобы читался текст */
+  .memory-frame{aspect-ratio:4/3}
+  .memory-photo{height:100%;object-fit:cover;object-position:32% center}
+  .memory-grid{gap:1.2rem}
+  .memory-script h2{font-size:2.5rem}
+
+  /* Подвал */
+  .footer-in{flex-direction:column;align-items:center;text-align:center}
+  .footer-right{justify-content:center}
+  .footer-credits{text-align:center;font-size:.8rem}
+
+  /* Окна */
+  .modal-backdrop{padding:8px}
+  .modal-box{padding:16px 14px 22px}
+  .modal-head{margin-bottom:16px}
+  .modal-head h3{font-size:1.2rem;letter-spacing:.05em}
+  .modal-close{width:42px;height:42px;flex:none}
+  .mtabs button,.hero-pills button{padding:.55rem .8rem;font-size:.84rem}
+  .tl-list{padding-left:20px}
+  .tl-item::before{left:-20px;width:14px}
+  .tl-item h4{font-size:1.4rem}
+  .city-info h4{font-size:1.5rem}
+  .dossier-body h4{font-size:1.55rem}
+
+  /* Семейный архив и свеча */
+  .candle-bar{padding:.85rem;gap:.9rem}
+  .candle-bar .btn-crimson{width:100%;justify-content:center}
+  .candle-cnt{font-size:1.15rem}
+  .arch-form{padding:1rem}
+  .arch-form input,.arch-form textarea{font-size:16px;padding:.6em .65em} /* 16px: iOS не увеличивает страницу */
+  .arch-form input[type=file]{font-size:14px}
+  .arch-card{padding:.75rem;gap:.7rem}
+  .arch-card img{width:72px;height:92px}
+  #mSubmit{min-height:46px}
+}
+
+/* Очень узкие экраны (до 360px) */
+@media(max-width:360px){
+  .brand-txt small{display:none}
+  .mem-btn{max-width:120px;font-size:.68rem}
+  .heroes-row{gap:12px}
+  .stat-val{font-size:1.45rem}
+}
+
+/*
